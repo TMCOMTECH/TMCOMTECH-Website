@@ -36,3 +36,6 @@ Project Phoenix is a distinct, permanently free, advertisement-free public-servi
 ## Current release checkpoint (December 14, 2026)
 
 The Build 003 instructions above are historical. The current owner is `TMCOMTECH`. See [WEB-20261214-001](docs/WEB-20261214-001.md) for the current release candidate and verification status. The `main` branch is not the production release. No new production publication has occurred.
+
+
+Latest publication checkpoint: [WEB-20261214-002](docs/WEB-20261214-002.md).
