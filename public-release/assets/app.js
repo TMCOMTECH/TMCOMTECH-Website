@@ -43,7 +43,8 @@ const year = document.querySelector('#year');
 if (year) year.textContent = String(new Date().getFullYear());
 
 // Mark the active page in the primary and footer navigation.
-const currentPage = location.pathname.split('/').pop() || 'index.html';
+const pagePath = location.pathname.replace(/\/+$/, '').split('/').pop() || 'index';
+const currentPage = pagePath.endsWith('.html') ? pagePath : pagePath + '.html';
 document.querySelectorAll('#site-nav a, .footer-nav a').forEach(link => {
   if (link.getAttribute('href') === currentPage) {
     link.setAttribute('aria-current', 'page');
