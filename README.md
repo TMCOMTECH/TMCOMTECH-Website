@@ -35,7 +35,9 @@ Project Phoenix is a distinct, permanently free, advertisement-free public-servi
 
 ## Current release checkpoint (December 14, 2026)
 
-The Build 003 instructions above are historical. The current owner is `TMCOMTECH`. See [WEB-20261214-001](docs/WEB-20261214-001.md) for the current release candidate and verification status. The `main` branch is not the production release. No new production publication has occurred.
+The Build 003 instructions above are historical. The current owner is `TMCOMTECH`. See [WEB-20261214-001](docs/WEB-20261214-001.md) for the current release candidate and verification status. The `main` branch is not the production release. That checkpoint preceded production publication.
 
 
-Latest publication checkpoint: [WEB-20261214-002](docs/WEB-20261214-002.md).
+Previous migration checkpoint: [WEB-20261214-002](docs/WEB-20261214-002.md).
+
+Latest verified production checkpoint: [WEB-20261214-009](docs/WEB-20261214-009.md). The public development preview is live at https://tmcomtech.com/ from `release-candidate-20261214`, with Sparky, 31 credited videos, nine learning projects, and independent 30-second video rotation. No commercial launch. See [003](docs/WEB-20261214-003.md), [004](docs/WEB-20261214-004.md), [005](docs/WEB-20261214-005.md), [006](docs/WEB-20261214-006.md), [007](docs/WEB-20261214-007.md), and [008](docs/WEB-20261214-008.md) for the upgrade history.
