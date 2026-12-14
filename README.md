@@ -32,3 +32,7 @@ The website uses local assets only: `assets/style.css`, `assets/app.js`, and `as
 ## Release safety
 
 Project Phoenix is a distinct, permanently free, advertisement-free public-service project. TMCOMTECH is the proposed technology venture behind it, not a replacement. Build 003 remains a preview; no customer accounts, commercial services, or payment flows are available.
+
+## Current release checkpoint (December 14, 2026)
+
+The Build 003 instructions above are historical. The current owner is `TMCOMTECH`. See [WEB-20261214-001](docs/WEB-20261214-001.md) for the current release candidate and verification status. The `main` branch is not the production release. No new production publication has occurred.
