@@ -12,33 +12,59 @@ const PROJECT_VIDEO_IDS={"led":["led-basics","breadboard","multimeter-skills"],"
  const videoGrid=root.querySelector('#learn-videos'),videoCount=root.querySelector('#learn-video-count'),videoEmpty=root.querySelector('#learn-video-empty');
  const WINDOW_COUNT=22, ROTATION_MS=30000;
  const rotationControls=root.querySelector('#learn-rotation-controls'),rotationStatus=root.querySelector('#learn-rotation-status'),nextButton=root.querySelector('#learn-next-videos'),pauseButton=root.querySelector('#learn-pause-rotation');
- let matches=[],offset=0,openPlayers=0,hovering=false,rotationTimer=null;
+ let matches=[],slots=[],cursor=0,rotationTimer=null;
  let paused=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
  function updateRotationControls(){
   const rotating=matches.length>WINDOW_COUNT;
+  const locked=slots.filter(slot=>slot.open).length;
   rotationControls.hidden=!rotating;
   pauseButton.textContent=paused?'Resume rotation':'Pause rotation';
   pauseButton.setAttribute('aria-pressed',String(paused));
-  nextButton.disabled=openPlayers>0;
-  rotationStatus.textContent=openPlayers>0?'Rotation on hold while a video player is open. Close the player to continue.':paused?'Automatic rotation paused. Use Next videos to browse.':'Showing up to 22 videos at a time. New selections every 30 seconds.';
+  nextButton.disabled=slots.length===0||locked===slots.length;
+  rotationStatus.textContent=paused?'Automatic rotation paused. Use Next videos to browse.':locked===slots.length&&locked>0?'All displayed players are locked. Close a player to resume its rotation.':locked>0?locked+' open video '+(locked===1?'player stays':'players stay')+' in place. Other windows rotate every 30 seconds.':'Showing up to 22 videos at a time. New selections every 30 seconds.';
+ }
+ function makeSlot(video){
+  const slot={video,open:false,hovered:false,card:null};
+  slot.card=createVideoCard(video,slot);
+  return slot;
  }
  function showVideoWindow(){
-  const visible=matches.length<=WINDOW_COUNT?matches:Array.from({length:WINDOW_COUNT},(_,i)=>matches[(offset+i)%matches.length]);
-  const cards=document.createDocumentFragment();visible.forEach(x=>cards.append(createVideoCard(x)));videoGrid.replaceChildren(cards);
-  videoCount.textContent=visible.length+' of '+matches.length+' matching videos displayed ('+LEARNING_VIDEOS.length+' in library)';
+  slots=matches.slice(0,WINDOW_COUNT).map(makeSlot);
+  cursor=slots.length%Math.max(1,matches.length);
+  const cards=document.createDocumentFragment();slots.forEach(slot=>cards.append(slot.card));videoGrid.replaceChildren(cards);
+  videoCount.textContent=slots.length+' of '+matches.length+' matching videos displayed ('+LEARNING_VIDEOS.length+' in library)';
   videoEmpty.hidden=matches.length!==0;updateRotationControls();
  }
  function rotateVideos(manual=false){
-  if(matches.length<=WINDOW_COUNT||openPlayers>0)return;
-  if(!manual&&(paused||document.hidden||hovering||videoGrid.contains(document.activeElement)))return;
-  offset=(offset+WINDOW_COUNT)%matches.length;showVideoWindow();
+  if(matches.length<=WINDOW_COUNT||(!manual&&(paused||document.hidden)))return;
+  const protectedSlot=slots.map(slot=>slot.open||(!manual&&(slot.hovered||slot.card.contains(document.activeElement))));
+  const used=new Set(slots.filter((slot,i)=>protectedSlot[i]).map(slot=>slot.video.id));
+  // Prefer videos not currently displayed. Fill remaining slots from the circular library.
+  const displayed=new Set(slots.map(slot=>slot.video.id));
+  const unseen=[],seen=[];
+  for(let i=0;i<matches.length;i++){
+   const video=matches[(cursor+i)%matches.length];
+   if(!used.has(video.id))(displayed.has(video.id)?seen:unseen).push(video);
+  }
+  const candidates=[...unseen,...seen];let index=0;
+  for(let i=0;i<slots.length;i++){
+   if(protectedSlot[i])continue;
+   const video=candidates[index++];
+   if(!video)break;
+   const old=slots[i];
+   if(old.video.id===video.id)continue;
+   const replacement=makeSlot(video);
+   // Do not detach, reparent or recreate any protected card or iframe.
+   old.card.replaceWith(replacement.card);
+   slots[i]=replacement;
+  }
+  if(index>0)cursor=(cursor+index)%matches.length;
+  updateRotationControls();
  }
  function restartTimer(){if(rotationTimer!==null)window.clearInterval(rotationTimer);rotationTimer=window.setInterval(()=>rotateVideos(),ROTATION_MS);}
  nextButton.addEventListener('click',()=>{rotateVideos(true);restartTimer();});
  pauseButton.addEventListener('click',()=>{paused=!paused;updateRotationControls();restartTimer();});
- videoGrid.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hovering=true;});
- videoGrid.addEventListener('pointerleave',()=>{hovering=false;});
- function createVideoCard(x){
+ function createVideoCard(x,slot){
   const card=document.createElement('article');card.className='learn-item learn-video-item';
   const player=document.createElement('div');player.className='learn-video-player';
   const play=document.createElement('button');play.type='button';play.className='learn-video-play learn-video-thumbnail';play.setAttribute('aria-label','Play '+x.title+' by '+x.creator);
@@ -47,9 +73,10 @@ const PROJECT_VIDEO_IDS={"led":["led-basics","breadboard","multimeter-skills"],"
   const duration=document.createElement('span');duration.className='learn-video-duration';duration.textContent=x.duration;
   play.append(img,playSymbol,duration);
   const close=document.createElement('button');close.type='button';close.className='learn-video-play';close.textContent='Close video player';close.hidden=true;close.style.display='none';
-  let playerOpen=false;
-  close.addEventListener('click',()=>{if(!playerOpen)return;playerOpen=false;openPlayers--;player.replaceChildren(play);close.hidden=true;close.style.display='none';updateRotationControls();restartTimer();play.focus();});
-  play.addEventListener('click',()=>{if(playerOpen)return;playerOpen=true;openPlayers++;close.hidden=false;close.style.display='';updateRotationControls();const frame=document.createElement('iframe');frame.title=x.title+' — '+x.creator;frame.src='https://www.youtube-nocookie.com/embed/'+x.idYT+'?autoplay=1';frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';player.replaceChildren(frame);});
+  card.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')slot.hovered=true;});
+  card.addEventListener('pointerleave',()=>{slot.hovered=false;});
+  close.addEventListener('click',()=>{if(!slot.open)return;slot.open=false;player.replaceChildren(play);close.hidden=true;close.style.display='none';updateRotationControls();play.focus();});
+  play.addEventListener('click',()=>{if(slot.open)return;slot.open=true;close.hidden=false;close.style.display='';updateRotationControls();const frame=document.createElement('iframe');frame.title=x.title+' — '+x.creator;frame.src='https://www.youtube-nocookie.com/embed/'+x.idYT+'?autoplay=1';frame.allow='accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share';frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';player.replaceChildren(frame);});
   player.append(play);
   const badges=document.createElement('div');badges.className='learn-item-tags';[x.level,x.subject,x.duration].forEach(t=>{const badge=document.createElement('span');badge.textContent=t;badges.append(badge);});
   const h=document.createElement('h3');h.textContent=x.title;const p=document.createElement('p');p.textContent=x.description;
@@ -62,7 +89,7 @@ const PROJECT_VIDEO_IDS={"led":["led-basics","breadboard","multimeter-skills"],"
   const fragment=document.createDocumentFragment();found.forEach(x=>{const a=document.createElement('article');a.className='learn-item';const head=document.createElement('div');head.className='learn-item-tags';[x.level,x.subject,x.format].forEach(tag=>{const t=document.createElement('span');t.textContent=tag;head.append(t);});const title=document.createElement('h3');title.textContent=x.title;const desc=document.createElement('p');desc.textContent=x.description;const related=PROJECT_VIDEO_IDS[x.id].map(id=>LEARNING_VIDEOS.find(v=>v.id===id));const status=document.createElement('p');status.textContent=related.length+' related videos · watch on YouTube';a.append(head,title,desc,status);related.forEach(v=>{const link=document.createElement('a');link.className='learn-video-link';link.href='https://www.youtube.com/watch?v='+v.idYT;link.target='_blank';link.rel='noopener noreferrer';link.textContent=v.title+' — '+v.creator+' ↗';link.setAttribute('aria-label','Watch '+v.title+' by '+v.creator+' on YouTube (opens new tab)');a.append(link);});fragment.append(a);});
   grid.replaceChildren(fragment);count.textContent=found.length+' of '+LEARNING_EXAMPLES.length+' learning ideas shown';empty.hidden=found.length!==0;
   matches=LEARNING_VIDEOS.filter(x=>(!level.value||x.level===level.value)&&(!subject.value||x.subject===subject.value)&&(!format.value||x.format===format.value)&&normalize([x.title,x.creator,x.description,x.subject,...x.tags].join(' ')).includes(q));
-  offset=0;openPlayers=0;showVideoWindow();restartTimer();
+  showVideoWindow();restartTimer();
  }
  search.addEventListener('input',render);search.addEventListener('search',render);[level,subject,format].forEach(el=>el.addEventListener('change',render));root.querySelector('#learn-clear').addEventListener('click',()=>{search.value='';level.value='';subject.value='';format.value='';render();search.focus();});render();
 })();
