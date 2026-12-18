@@ -96,7 +96,7 @@ body { overflow-x: hidden; }
 /* Draft: two-division company positioning */
 .division-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
 .division-cards .service-card{min-height:285px}
-@media(max-width:1180px){.header-inner{min-height:72px}.menu-toggle{display:block;min-width:46px;min-height:46px;cursor:pointer}#site-nav{display:none;position:absolute;top:100%;left:0;right:0;max-height:75vh;overflow-y:auto;background:#091a2bf7;border-bottom:1px solid var(--line);padding:12px 20px;flex-direction:column;align-items:stretch;gap:0;font-size:1rem}#site-nav.open{display:flex}#site-nav a{display:block;min-height:46px;padding:10px 14px;border-radius:8px}}
+@media(max-width:1360px){.header-inner{min-height:72px}.menu-toggle{display:block;min-width:46px;min-height:46px;cursor:pointer}#site-nav{display:none;position:absolute;top:100%;left:0;right:0;max-height:75vh;overflow-y:auto;background:#091a2bf7;border-bottom:1px solid var(--line);padding:12px 20px;flex-direction:column;align-items:stretch;gap:0;font-size:1rem}#site-nav.open{display:flex}#site-nav a{display:block;min-height:46px;padding:10px 14px;border-radius:8px}}
 @media(max-width:850px){.division-cards{grid-template-columns:1fr}}
 
 /* Build 004: owner-approved four-door landing page, existing navy / cyan / gold design */
@@ -170,3 +170,34 @@ body { overflow-x: hidden; }
 .learn-video-play:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 @media(max-width:620px){.learn-video-section .learn-grid{grid-template-columns:1fr;gap:16px}.learn-video-item{padding:12px 12px 16px}.learn-video-item h3{font-size:1.12rem}.learn-video-play-icon{width:59px;height:44px}}
 @media(prefers-reduced-motion:reduce){.learn-video-item,.learn-video-image{transition:none}.learn-video-item:hover{transform:none}}
+
+/* Storefront solutions: keep existing design system. */
+.storefront-hero{padding:clamp(24px,5vw,64px) 0;background:radial-gradient(ellipse at 50% 0,#14384b,transparent 65%),#071321}
+.storefront-promo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"copy art" "features art" "cta art";gap:20px 40px;align-items:center;padding:clamp(22px,4vw,48px);max-width:1120px;margin:auto;background:#0e1b2d;border:1px solid #31576a;border-radius:22px;color:#f1f7ff;box-shadow:0 16px 50px #0003}
+.storefront-copy{grid-area:copy;min-width:0}.storefront-kicker{color:#9ac7ef;font-size:clamp(.78rem,1.5vw,1rem);font-weight:700;letter-spacing:.025em;margin:0 0 14px}
+.storefront-copy h1{font-size:clamp(2rem,4vw,3.5rem);line-height:1.15;letter-spacing:-.035em;margin:0 0 20px;overflow-wrap:break-word}.storefront-lead{font-size:clamp(1rem,1.7vw,1.2rem);line-height:1.65;color:#cbd5e1;margin:0}
+.storefront-illustration{grid-area:art;width:100%;height:auto;display:block;min-width:0}
+.storefront-features{grid-area:features;list-style:none;margin:0;padding:0;display:grid;gap:13px;color:#e2e8f0}.storefront-features li{display:flex;gap:12px;align-items:flex-start;font-size:1rem;line-height:1.5}.storefront-features li::before{content:"✓";display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border:2px solid #7dd3fc;border-radius:50%;color:#7dd3fc;font-size:.8rem;line-height:1;margin-top:2px}
+.storefront-cta{grid-area:cta;min-width:0}.storefront-button{display:flex;justify-content:center;align-items:center;text-align:center;background:#07658d;color:#fff;border:1px solid #68cce7;border-radius:11px;min-height:52px;padding:12px 18px;font-weight:800;width:100%}.storefront-button:hover{background:#095576}.storefront-button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}.storefront-cta .hero-note{color:#cbd5e1;margin:12px 0 0}
+@media(max-width:760px){.storefront-promo{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "art" "features" "cta";gap:20px;padding:22px;border-radius:18px}.storefront-illustration{max-width:560px;margin:auto}}
+
+/* Header refinement — WEB-20261217 */
+.header .header-inner{width:min(1480px,calc(100% - 40px));gap:clamp(16px,1.6vw,28px)}
+.header .brand,.header .brand-icon{flex-shrink:0}
+.header #site-nav a{white-space:nowrap}
+@media(min-width:1361px){
+ .header #site-nav{flex-wrap:nowrap;gap:clamp(12px,1.05vw,20px);font-size:.85rem;justify-content:flex-end}
+ .header #site-nav a{flex-shrink:0;display:inline-flex;align-items:center;min-height:44px}
+ .header #site-nav .nav-contact{padding:8px 13px}
+}
+@media(max-width:1360px){
+ .header .header-inner{width:min(1480px,calc(100% - 32px))}
+ .header .menu-toggle{flex-shrink:0}
+ .header #site-nav a{white-space:normal}
+}
+
+/* R3: empty mobile ad rails */
+@media(max-width:720px){
+ .front-layout{grid-template-columns:minmax(0,1fr)}
+ .front-layout .ad-rail{display:none}
+}
